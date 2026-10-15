@@ -1,0 +1,1 @@
+- [Nix Emscripten cache](nix-emscripten.md) — immutable SDK headers can break fresh cache generation; use a writable copy of the supplied populated cache.

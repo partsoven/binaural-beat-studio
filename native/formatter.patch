@@ -1,0 +1,17 @@
+--- a/sbagenxlib.c
++++ b/sbagenxlib.c
+@@ -5090,10 +5090,11 @@
+     case SBX_TONE_MONAURAL: {
+       double beat = fabs(norm.beat_hz);
+-      double f1 = norm.carrier_hz - beat * 0.5;
+-      double f2 = norm.carrier_hz + beat * 0.5;
+-      if (!snprintf_checked(out, out_sz, "%s%g/%g %s%g/%g",
+-                            prefix, f1, amp_pct, prefix, f2, amp_pct))
++      /* Modified for Binaural Beat Studio, 2026-10-15:
++       * preserve the monaural token for two-way layer editing.
++       * DSP is unchanged. */
++      if (!snprintf_checked(out, out_sz, "%s%gM%g/%g",
++                            prefix, norm.carrier_hz, beat, amp_pct))
+         return SBX_EINVAL;
+       return SBX_OK;
+     }

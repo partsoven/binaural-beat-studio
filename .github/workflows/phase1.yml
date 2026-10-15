@@ -1,0 +1,36 @@
+name: Phase 1 acceptance
+on: [push, pull_request]
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    env:
+      SOURCE_REPOSITORY: https://github.com/${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.26.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 4.0.8
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm check:licenses
+      - run: pnpm test:engine
+      - run: pnpm test:audio
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase1-results
+          path: |
+            generated-artifacts/audio-results.json
+            generated-artifacts/browser-report/
+            generated-artifacts/references/

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>SBaGenX OfflineAudioContext acceptance harness</title>
+<body><h1>Offline audio acceptance harness</h1><p>No audio is sent to speakers. Used by the automated acceptance suite.</p>
+<script type="module">
+import {spectrum,peak,amplitude,bandPowers} from './spectrum.mjs';
+const compiled = fetch('./engine.wasm').then(r=>r.arrayBuffer()).then(b=>WebAssembly.compile(b));
+window.runOffline = async function(text, rate, frequencies, noise=false) {
+  const context = new OfflineAudioContext(2,rate*60,rate);
+  if (!context.audioWorklet) throw new Error('This browser does not support AudioWorklet in OfflineAudioContext.');
+  await context.audioWorklet.addModule('./processor.js');
+  const node = new AudioWorkletNode(context,'sbagenx-studio',{
+    numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2],
+    processorOptions:{module:await compiled,initialDesign:{kind:'design',text,normalize:true,volume:100}},
+  });
+  node.connect(context.destination);
+  const rendered=await context.startRendering();
+  const result=[];
+  for(let ear=0;ear<2;ear++) {
+    const data=rendered.getChannelData(ear), spec=spectrum(data,rate,8);
+    const tones=frequencies[ear].map(f=>({frequency:peak(spec,f),amplitude:amplitude(data,rate,f)}));
+    const env=[];
+    for(let k=0;k<100;k++){
+      let sum=0;for(let j=0;j<rate/1000;j++)sum+=data[rate+k*Math.round(rate/1000)+j]**2;
+      env.push(Math.sqrt(sum/Math.round(rate/1000)));
+    }
+    result.push({tones,bands:noise?bandPowers(spectrum(data,rate)):[],envelope:env});
+  }
+  return result;
+};
+window.harnessReady=true;
+</script>
+</body></html>

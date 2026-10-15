@@ -1,15 +1,20 @@
-# [Project name]
+# Binaural Beat Studio
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+GPL-2.0-only browser beat designer using sbagenxlib compiled to WebAssembly.
 
 ## Run & Operate
 
 - `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
 - `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
+- `bash scripts/build.sh` — frozen install, native engine + reference CLI, typecheck and app build
+- `pnpm test:engine` — engine/model tests and simulated 10-minute allocation check
+- `pnpm test:audio` — 60-second WASM/native parity, noise/envelope and worklet click checks
+- `pnpm check:licenses` — actual production browser bundle license audit
+- `pnpm exec playwright test` — authored browser acceptance suite (not run in first build)
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- Phase 1 requires no application database access.
+- Before publishing, configure `SOURCE_REPOSITORY` to the public app repository; builds append the actual commit SHA. Do not point app source links at upstream SBaGenX.
 
 ## Stack
 
@@ -22,23 +27,39 @@ _Replace the heading above with the project's name, and this line with one sente
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `apps/web`, `apps/server` are source-layout aliases for the managed artifact packages.
+- `artifacts/binaural-studio` — Beat Lab, Credits and browser state.
+- `packages/engine` — wrapper, shared WASM host, worklet and test harness.
+- `native/sbagenx` — pinned Git submodule; `native/build.sh` produces WASM/native outputs.
+- `docs/engine-inventory.md` — upstream library/CLI feature inventory for Phase 2.
+- `docs/acceptance-results.md` — measured results and remaining sign-off requirements.
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- The user's latest-stable requirement takes precedence over the outdated v3.1.0 example: pinned v3.8.1, API 37.
+- Stable does not expose the requested live-control API. The documented C host adapter is an explicit deviation, not a claim that upstream provides that function. Do not silently upgrade to a prerelease.
+- Upstream monaural formatting expands into two tones; a dated build-copy patch retains M notation for lossless layer editing.
+- All DSP stays in native sbagenxlib. JS handles host gain/crossfade/routing only.
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+Up to 16 tone/noise layers, log XY pad and locks, slider/numeric controls,
+library-parsed tone text, undo/redo, local saves, URL sharing and headphone test.
+First-use safety acknowledgement is required before sound.
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+Phase 1 only. Do not add .sbg import, session/timeline editing, programs,
+background mix voices, spin/bell UI, envelopes, export, accounts or screen-off
+playback. Stop further product expansion until the Phase 1 acceptance checks
+are satisfied. The code and browser bundle must remain GPLv2-compatible.
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- Native-generated assets and legal files are copied into the frontend public directory during each production build. Do not publish a frontend-only build without that native step.
+- Nix Emscripten needs a writable copy of its populated system cache.
+- App Source links remain absent until the public source repository is configured. This is an outstanding acceptance blocker, not a completed licensing criterion.
+- Browser CI and physical Android/iPhone checks are not substitutes for the passing Node/WASM simulation.
 
 ## Pointers
 

@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Binaural Beat Studio"
+description = "An open-source Beat Lab for designing binaural, monaural, isochronic and noise layers using the SBaGenX WebAssembly sound engine."
+version = "1.0.0"
+id = "artifacts/binaural-studio"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 19193
+
+[services.development]
+run = "pnpm --filter @workspace/binaural-studio run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/binaural-studio", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/binaural-studio/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19193"
+BASE_PATH = "/"

@@ -1,0 +1,3 @@
+[submodule "native/sbagenx"]
+	path = native/sbagenx
+	url = https://github.com/lm7137/SBaGenX.git
