@@ -64,3 +64,8 @@ are satisfied. The code and browser bundle must remain GPLv2-compatible.
 ## Pointers
 
 - See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
+
+## Quick Start
+- Presets: `packages/presets` (catalogue, `.sbg`/program generator, loop crossfade).
+- Playback: `packages/engine/src/player-processor.js` + `lib/player.ts`; Beat Lab keeps its own processor.
+- The library ignores `.sbg` fade codes, so fades are written as amplitude slides.

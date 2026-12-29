@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { engine, errMsg, type Layer, type ToneReadout } from '@/lib/engine';
 import { applyLock, makeLayer, MAX_LAYERS, newId, type LayerType, type Lock } from '@/lib/layers';
+import { speakerLayers } from '../../../../packages/presets';
+import { player } from '@/lib/player';
+import { useQuick } from '@/lib/quick-storage';
 import { fromB64, readAck, readSaves, toB64, writeAck, writeSaves, type SavedDesign } from '@/lib/storage';
 import { useEngineStatus } from '@/hooks/use-engine-status';
 
@@ -33,6 +36,8 @@ export function useStudio() {
   const [acked, setAcked] = useState(readAck);
   const [gate, setGate] = useState<Pending>(null);
   const [saves, setSaves] = useState<SavedDesign[]>(readSaves);
+  // Speaker mode plays binaural layers as monaural; the design itself is unchanged.
+  const speaker = useQuick().listening === 'speaker';
 
   const layers = h.layers;
   const selected = layers.find((l) => l.id === selectedId) ?? layers[0];
@@ -89,9 +94,17 @@ export function useStudio() {
   useEffect(() => {
     if (status !== 'ready') return;
     const m = window.location.hash.match(/[#&]d=([^&]+)/);
-    if (!m) return;
+    // Also accept /lab?t=..., holding plain or encoded tone text.
+    const t = window.location.search.match(/[?&]t=([^&]+)/);
+    if (!m && !t) return;
     try {
-      loadLayers(engine.parse(fromB64(m[1])));
+      let text: string;
+      if (m) text = fromB64(m[1]);
+      else {
+        text = decodeURIComponent(t![1]);
+        if (!text.includes('/')) text = fromB64(text);
+      }
+      loadLayers(engine.parse(text));
       setNotice('Shared design loaded. Paused until you press Play.');
     } catch (e) {
       setEngineError(`Could not read shared link: ${errMsg(e)}`);
@@ -127,29 +140,34 @@ export function useStudio() {
   // live updates
   useEffect(() => {
     if (!playing) return;
-    try { engine.update(layers, { normalize, volume, glide }); } catch (e) { setEngineError(errMsg(e)); }
-  }, [playing, layers, normalize, volume, glide]);
+    try { engine.update(speaker ? speakerLayers(layers) : layers, { normalize, volume, glide }); } catch (e) { setEngineError(errMsg(e)); }
+  }, [playing, layers, speaker, normalize, volume, glide]);
 
   const doPlay = useCallback(async () => {
     try {
       setEngineError(null);
       try { (navigator as unknown as { audioSession?: { type: string } }).audioSession!.type = 'playback'; } catch { /* unsupported */ }
       if (testing) { engine.endHeadphoneTest(); setTesting(false); setEar(null); }
-      await engine.play(hRef.current.layers, { normalize, volume, glide });
+      player.pause();
+      const design = hRef.current.layers;
+      await engine.play(speaker ? speakerLayers(design) : design, { normalize, volume, glide });
       setPlaying(true);
     } catch (e) { setEngineError(errMsg(e)); }
-  }, [normalize, volume, glide, testing]);
+  }, [normalize, volume, glide, testing, speaker]);
   const stop = useCallback(() => { engine.stop(); setPlaying(false); setReadouts([]); }, []);
   const doTest = useCallback(async () => {
     try {
       setEngineError(null);
       try { (navigator as unknown as { audioSession?: { type: string } }).audioSession!.type = 'playback'; } catch { /* unsupported */ }
       if (playing) stop();
+      player.pause();
       await engine.headphoneTest();
       setTesting(true);
     } catch (e) { setEngineError(errMsg(e)); }
   }, [playing, stop]);
   const endTest = useCallback(() => { engine.endHeadphoneTest(); setTesting(false); setEar(null); }, []);
+  // A preset started from the mini player silences Beat Lab.
+  useEffect(() => player.onWillPlay(() => { stop(); endTest(); }), [stop, endTest]);
 
   const gated = (p: Exclude<Pending, null>) => {
     if (!acked) { setGate(p); return; }

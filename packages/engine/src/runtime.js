@@ -49,6 +49,23 @@ export class WasmHost {
     const ptr = this.x.studio_output(ctx);
     return { ctx, buffer: new Float32Array(this.x.memory.buffer, ptr, 256) };
   }
+  createSession(engine, rate) {
+    if (engine.kind === 'design') return this.create(engine.text, rate, true);
+    let ctx;
+    if (engine.kind === 'sbg') {
+      this.text(engine.text);
+      ctx = this.x.studio_create_sbg(rate);
+    } else {
+      const p = engine.program, noise = engine.noise;
+      const modes = { binaural: 1, monaural: 2 }, noises = { white: 4, pink: 5, brown: 6 };
+      ctx = this.x.studio_create_program(rate, p.kind === 'slide' ? 1 : 0, modes[p.mode],
+        p.carrier, p.carrierEnd, p.beat, p.beatTarget, p.dropSec, p.holdSec, p.wakeSec, p.slideSec,
+        p.amp, noise ? noises[noise.type] : 0, noise ? noise.amp : 0);
+    }
+    if (!ctx) throw new Error(this.string(this.x.studio_error()) || "Unable to load the session.");
+    const ptr = this.x.studio_output(ctx);
+    return { ctx, buffer: new Float32Array(this.x.memory.buffer, ptr, 256) };
+  }
   readouts(ctx) {
     const count = this.x.studio_readouts(ctx);
     const p = this.x.studio_readout_buffer() / 8;

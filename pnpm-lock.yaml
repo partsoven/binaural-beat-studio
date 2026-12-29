@@ -183,6 +183,9 @@ importers:
       '@workspace/db':
         specifier: workspace:*
         version: link:../../lib/db
+      '@workspace/presets':
+        specifier: workspace:*
+        version: link:../../packages/presets
       cookie-parser:
         specifier: ^1.4.7
         version: 1.4.7
@@ -646,6 +649,8 @@ importers:
         version: 0.31.10
 
   packages/engine: {}
+
+  packages/presets: {}
 
   scripts:
     devDependencies:

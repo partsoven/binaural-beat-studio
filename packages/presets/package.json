@@ -1,0 +1,12 @@
+{
+  "name": "@workspace/presets",
+  "version": "1.0.0",
+  "license": "GPL-2.0-only",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./loop": "./loop.js",
+    "./catalog.json": "./catalog.json"
+  }
+}

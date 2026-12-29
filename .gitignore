@@ -51,6 +51,7 @@ Thumbs.db
 /artifacts/binaural-studio/public/engine.wasm
 /artifacts/binaural-studio/public/engine.js
 /artifacts/binaural-studio/public/processor.js
+/artifacts/binaural-studio/public/player-processor.js
 /artifacts/binaural-studio/public/runtime.js
 /artifacts/binaural-studio/public/engine-harness.html
 /artifacts/binaural-studio/public/spectrum.mjs

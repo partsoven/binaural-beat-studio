@@ -82,3 +82,22 @@ Machine-readable audio output is generated at
 1. Run and record both physical-device checks in `manual-acceptance.md`,
    including installing the app and playing it in airplane mode.
 2. Accept the stable-library live-control API difference above, or ask to change it.
+
+## Quick Start (second prompt)
+
+| # | Result | Evidence |
+| --- | --- | --- |
+| 1 | Passed in Chromium | Measured output is non-zero within 1 s of the tap. The 30 s fade-in starts very quietly; not timed on a physical phone. |
+| 2 | Passed | `presets.test.mjs`: each arc loads in native sbagenx; beats checked each minute with a probe built from the same library sources (±0.01 Hz). Programs match `sbagenx -p` output within 2 counts of 16-bit audio. |
+| 3 | Passed | Every preset has no binaural voice in Speaker mode; carriers and beats unchanged. Beat Lab layers follow the switch too. |
+| 4 | Passed | `tests/quickstart.spec.ts`. |
+| 5 | Passed by measurement | No step or level jump across 10 loop seams; listening check still advisable. Credits lists CC BY-SA. |
+| 6 | Passed | Card size and labels; axe on Quick Start, the options sheet and Player. |
+| 7 | Passed | Existing Beat Lab suite runs at `/lab`; old `/#d=` and `/?t=` links redirect. |
+
+Choices made where the spec is silent or differs:
+
+- Ramps shrink to fit sessions too short for them. The 30 s fade-in and 60 s fade-out are explicit `.sbg` slides because the library ignores fade codes; the fade-out follows the chosen length.
+- Drop presets use the library's exact drop curve, as `sbagenx -p` does, not `sbx_build_drop_keyframes`.
+- Quick Start master volume defaults to 60% (Beat Lab stays at 30%).
+- "Mix with my music", locked-screen playback and offline "keep" controls belong to a later prompt.

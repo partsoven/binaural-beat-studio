@@ -17,7 +17,7 @@ const waveforms: Layer['waveform'][] = ['sine', 'square', 'triangle', 'sawtooth'
 const types: Layer['type'][] = ['tone', 'binaural', 'monaural', 'isochronic', 'white', 'pink', 'brown'];
 const base = import.meta.env.BASE_URL;
 let modulePromise: Promise<WebAssembly.Module> | null = null;
-function compiledModule() {
+export function compiledModule() {
   if (!modulePromise) modulePromise = fetch(`${base}engine.wasm`).then(async response => {
     if (!response.ok) throw new Error(`Engine unavailable (${response.status}). Run the native build.`);
     return WebAssembly.compile(await response.arrayBuffer());

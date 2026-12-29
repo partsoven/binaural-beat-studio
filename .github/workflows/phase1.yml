@@ -23,6 +23,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm check:licenses
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: pnpm test:engine
       - run: pnpm test:audio
       - run: pnpm exec playwright install --with-deps chromium

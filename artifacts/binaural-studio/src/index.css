@@ -441,10 +441,10 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.05;b
 .label-cap{font-family:var(--font-mono);font-size:.625rem;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--muted-foreground))}
 .lcd{font-family:var(--font-mono);font-variant-numeric:tabular-nums;background:hsl(225 30% 5%);border:1px solid hsl(var(--border));border-radius:3px;box-shadow:inset 0 2px 4px hsl(0 0% 0%/.5)}
 .keycap{transition:transform .08s,background .15s,border-color .15s;border:1px solid hsl(var(--input));background:hsl(var(--secondary));border-radius:var(--radius);font-family:var(--font-mono);font-size:.7rem;letter-spacing:.06em}
-.keycap:hover:not(:disabled){background:hsl(var(--accent))}
+.keycap:hover:not(:disabled):not([aria-pressed=true]):not([aria-checked=true]){background:hsl(var(--accent))}
 .keycap:active:not(:disabled){transform:translateY(1px)}
 .keycap:disabled{opacity:.4;cursor:not-allowed}
-.keycap[aria-pressed=true]{background:hsl(var(--primary));color:hsl(var(--primary-foreground));border-color:hsl(var(--primary))}
+.keycap[aria-pressed=true],.keycap[aria-checked=true]{background:hsl(var(--primary));color:hsl(var(--primary-foreground));border-color:hsl(var(--primary))}
 :focus-visible{outline:2px solid hsl(var(--ring));outline-offset:2px}
 input[type=range].range{-webkit-appearance:none;appearance:none;width:100%;height:20px;background:transparent;cursor:pointer}
 input[type=range].range::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:hsl(var(--border))}

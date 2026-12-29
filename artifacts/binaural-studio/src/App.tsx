@@ -4,21 +4,27 @@ import { Shell } from '@/components/shell';
 import BeatLab from '@/pages/beat-lab';
 import Credits from '@/pages/credits';
 import NotFound from '@/pages/not-found';
+import Player from '@/pages/player';
+import QuickStart from '@/pages/quick-start';
+import { redirectOldShareLinks, usePath } from '@/lib/router';
 
-function RoutedErrorBoundary({ children }: { children: ReactNode }) {
-  const location = window.location.pathname;
-  return <ErrorBoundary resetKey={location}>{children}</ErrorBoundary>;
-}
+redirectOldShareLinks();
+
+const PAGES: Record<string, [string, () => ReactNode]> = {
+  '/': ['Quick Start', QuickStart],
+  '/lab': ['Beat Lab', BeatLab],
+  '/player': ['Player', Player],
+  '/credits': ['Credits', Credits],
+};
 
 function App() {
-  const location = window.location.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), '') || '/';
-  document.title = location === '/credits' ? 'Credits · Binaural Beat Studio' : 'Beat Lab · Binaural Beat Studio';
+  const path = usePath();
+  const [title, Page] = PAGES[path] ?? ['Not found', NotFound];
+  document.title = `${title} · Binaural Beat Studio`;
   return (
-        <Shell>
-          <RoutedErrorBoundary>
-            {location === '/' ? <BeatLab /> : location === '/credits' ? <Credits /> : <NotFound />}
-          </RoutedErrorBoundary>
-        </Shell>
+    <Shell>
+      <ErrorBoundary resetKey={path}><Page /></ErrorBoundary>
+    </Shell>
   );
 }
 

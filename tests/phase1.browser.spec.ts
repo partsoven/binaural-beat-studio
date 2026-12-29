@@ -4,7 +4,7 @@ import AxeBuilder from '@axe-core/playwright';
 import fs from 'node:fs';
 // @ts-expect-error plain ESM build helper.
 import {sourceCommit} from '../scripts/source-commit.mjs';
-const ready=async(page:any)=>{await page.goto('/');await expect(page.getByTestId('button-play')).toBeEnabled();};
+const ready=async(page:any)=>{await page.goto('/lab');await expect(page.getByTestId('button-play')).toBeEnabled();};
 const acknowledge=async(page:any)=>{
   await page.getByTestId('button-play').click();
   await page.getByTestId('checkbox-safety').check();

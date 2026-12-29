@@ -24,7 +24,7 @@ if [ -z "${EM_CACHE:-}" ]; then
     chmod -R u+w "$EM_CACHE"
   fi
 fi
-EXPORTED='["_sbx_api_version","_sbx_version","_studio_text","_studio_error","_studio_fields","_studio_readout_buffer","_studio_parse","_studio_format","_studio_create","_studio_destroy","_studio_output","_studio_ramp_live_control","_studio_render","_studio_readouts","_studio_allocation_count"]'
+EXPORTED='["_sbx_api_version","_sbx_version","_studio_text","_studio_error","_studio_fields","_studio_readout_buffer","_studio_parse","_studio_format","_studio_create","_studio_destroy","_studio_output","_studio_ramp_live_control","_studio_render","_studio_readouts","_studio_allocation_count","_studio_create_sbg","_studio_create_program","_studio_seek","_studio_time"]'
 emcc "$OUT/native/bridge.c" \
   -I native/sbagenx -O3 -DSBAGENXLIB_VERSION='"3.8.1"' \
   -sFILESYSTEM=0 -sALLOW_MEMORY_GROWTH=0 -sINITIAL_MEMORY=33554432 \
@@ -32,7 +32,7 @@ emcc "$OUT/native/bridge.c" \
   -sSTANDALONE_WASM=1 -sMALLOC=emmalloc --no-entry \
   -o "$OUT/engine.wasm"
 cp "$OUT/engine.wasm" artifacts/binaural-studio/public/engine.wasm
-cp packages/engine/src/{processor.js,runtime.js} artifacts/binaural-studio/public/
+cp packages/engine/src/{processor.js,player-processor.js,runtime.js} artifacts/binaural-studio/public/
 cp packages/engine/test/browser-harness.html artifacts/binaural-studio/public/engine-harness.html
 cp packages/engine/test/spectrum.mjs artifacts/binaural-studio/public/
 cp native/sbagenx/COPYING.txt LICENSE

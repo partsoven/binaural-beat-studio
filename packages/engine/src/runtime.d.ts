@@ -9,5 +9,6 @@ export class WasmHost {
   parse(text: string): number[][];
   format(rows: number[][]): string;
   create(text: string, rate: number, normalize: boolean): {ctx: number; buffer: Float32Array};
+  createSession(engine: unknown, rate: number): {ctx: number; buffer: Float32Array};
   readouts(ctx: number): {left: number; right: number; beat: number; amplitude: number}[];
 }

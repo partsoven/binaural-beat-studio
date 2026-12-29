@@ -88,3 +88,11 @@ tabs of the app are closed.
 
 Not medical advice. Do not use while driving or operating machinery. With a
 seizure disorder, consult a doctor first. Keep the volume low.
+
+## Quick Start
+
+The home screen plays the presets in `packages/presets/catalog.json` (also served at
+`/api/presets`; raise `version` to replace the bundled copy). Arcs become `.sbg` text,
+and drop/slide presets use the library's program builders. Beat Lab is at `/lab`.
+Sound credits: `artifacts/binaural-studio/public/sounds/CREDITS.txt`.
+The preset tests also need `gcc` and `ffmpeg`.

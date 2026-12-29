@@ -20,7 +20,7 @@ export function writeServiceWorker(outDir, base) {
 const CACHE = 'bbs-shell-${version}';
 const BASE = ${JSON.stringify(base)};
 const PRECACHE = ${JSON.stringify(urls)};
-const ROUTES = [BASE, BASE + 'credits', BASE + 'index.html'];
+const ROUTES = [BASE, BASE + 'lab', BASE + 'player', BASE + 'credits', BASE + 'index.html'];
 
 // No skipWaiting: an open page keeps the engine files it started with. A new
 // deploy takes over once every tab of the app has been closed.

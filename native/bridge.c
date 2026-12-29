@@ -185,6 +185,127 @@ int studio_readouts(StudioContext *s) {
     readouts[i*4+1] = t->carrier_hz - (t->mode == SBX_TONE_BINAURAL ? t->beat_hz*.5 : 0);
     readouts[i*4+2] = t->beat_hz;
     readouts[i*4+3] = t->amplitude*100;
+    /* Noise and bell voices have no ear pair or beat. */
+    if (t->mode >= SBX_TONE_WHITE_NOISE)
+      readouts[i*4] = readouts[i*4+1] = readouts[i*4+2] = 0;
   }
   return (int)count;
 }
+
+/* Quick Start sessions: timed .sbg text or a built-in program. Loading and
+ * sample generation are upstream sbagenxlib; no DSP is added here. */
+static void studio_prewarm(StudioContext *s) {
+  sbx_context_render_f32(s->ctx, s->output, 128);
+  sbx_context_set_time_sec(s->ctx, 0.0);
+  sbx_engine_reset(s->ctx->eng);
+  for (size_t i = 0; i < s->ctx->aux_count; i++) sbx_engine_reset(s->ctx->aux_eng[i]);
+}
+
+static StudioContext *studio_new_context(double sample_rate) {
+  SbxEngineConfig cfg;
+  sbx_default_engine_config(&cfg);
+  cfg.sample_rate = sample_rate;
+  cfg.channels = 2;
+  StudioContext *s = calloc(1, sizeof(*s));
+  if (!s) return NULL;
+  s->ctx = sbx_context_create(&cfg);
+  if (!s->ctx) { free(s); return NULL; }
+  return s;
+}
+
+static StudioContext *studio_fail(StudioContext *s, const char *message) {
+  snprintf(error_buf, sizeof(error_buf), "%s",
+           message && *message ? message : "Unable to load the session.");
+  if (s) { sbx_context_destroy(s->ctx); free(s); }
+  return NULL;
+}
+
+StudioContext *studio_create_sbg(double sample_rate) {
+  char *prepared = NULL;
+  SbxSafeSeqfilePreamble preamble;
+  memset(&preamble, 0, sizeof(preamble));
+  error_buf[0] = 0;
+  if (sbx_prepare_safe_seq_text(text_buf, &prepared, &preamble,
+        error_buf, sizeof(error_buf)) != SBX_OK) return NULL;
+  sbx_free_safe_seqfile_preamble(&preamble);
+  StudioContext *s = studio_new_context(sample_rate);
+  if (!s) { free(prepared); return studio_fail(NULL, "Out of memory."); }
+  int rc = sbx_context_load_sbg_timing_text(s->ctx, prepared, 0);
+  free(prepared);
+  if (rc != SBX_OK) return studio_fail(s, sbx_context_last_error(s->ctx));
+  studio_prewarm(s);
+  return s;
+}
+
+/* Mirrors `sbagenx -p drop ...s...` (exact curve) and `-p slide` (keyframes). */
+StudioContext *studio_create_program(double sample_rate, int slide, int mode,
+    double carrier, double carrier_end, double beat, double beat_target,
+    double drop_sec, double hold_sec, double wake_sec, double slide_sec,
+    double amp_pct, int noise_mode, double noise_amp_pct) {
+  SbxToneSpec tone;
+  error_buf[0] = 0;
+  sbx_default_tone_spec(&tone);
+  tone.mode = mode;
+  tone.carrier_hz = carrier;
+  tone.beat_hz = beat;
+  tone.amplitude = amp_pct / 100.0;
+  StudioContext *s = studio_new_context(sample_rate);
+  if (!s) return studio_fail(NULL, "Out of memory.");
+  if (slide) {
+    SbxBuiltinSlideConfig cfg;
+    SbxProgramKeyframe *frames = NULL;
+    size_t count = 0;
+    sbx_default_builtin_slide_config(&cfg);
+    cfg.start_tone = tone;
+    cfg.carrier_end_hz = carrier_end;
+    cfg.slide_sec = (int)slide_sec;
+    if (sbx_build_slide_keyframes(&cfg, &frames, &count) != SBX_OK)
+      return studio_fail(s, "Unable to build the slide program.");
+    int rc = sbx_context_load_keyframes(s->ctx, frames, count, 0);
+    free(frames);
+    if (rc != SBX_OK) return studio_fail(s, sbx_context_last_error(s->ctx));
+  } else {
+    SbxBuiltinDropConfig cfg;
+    SbxCurveProgram *curve = NULL;
+    SbxCurveSourceConfig source;
+    sbx_default_builtin_drop_config(&cfg);
+    cfg.start_tone = tone;
+    cfg.carrier_end_hz = carrier_end;
+    cfg.beat_target_hz = beat_target;
+    cfg.drop_sec = (int)drop_sec;
+    cfg.hold_sec = (int)hold_sec;
+    cfg.wake_sec = (int)wake_sec;
+    cfg.slide = 1;
+    cfg.step_len_sec = 60;
+    if (sbx_build_drop_curve_program(&cfg, &curve) != SBX_OK)
+      return studio_fail(s, "Unable to build the drop program.");
+    sbx_default_curve_source_config(&source);
+    source.mode = mode;
+    source.amplitude = 1.0;
+    source.duration_sec = drop_sec + hold_sec + wake_sec + cfg.fade_sec;
+    source.loop = 0;
+    /* The context owns the curve once it has loaded. */
+    if (sbx_context_load_curve_program(s->ctx, curve, &source) != SBX_OK) {
+      sbx_curve_destroy(curve);
+      return studio_fail(s, sbx_context_last_error(s->ctx));
+    }
+  }
+  if (noise_mode) {
+    SbxToneSpec noise;
+    sbx_default_tone_spec(&noise);
+    noise.mode = noise_mode;
+    noise.carrier_hz = 0;
+    noise.beat_hz = 0;
+    noise.amplitude = noise_amp_pct / 100.0;
+    if (sbx_context_set_aux_tones(s->ctx, &noise, 1) != SBX_OK)
+      return studio_fail(s, sbx_context_last_error(s->ctx));
+  }
+  studio_prewarm(s);
+  return s;
+}
+
+int studio_seek(StudioContext *s, double sec) {
+  return s ? sbx_context_set_time_sec(s->ctx, sec) : SBX_EINVAL;
+}
+
+double studio_time(StudioContext *s) { return s ? sbx_context_time_sec(s->ctx) : 0; }

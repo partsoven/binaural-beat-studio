@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Copy, Headphones, Link2, Save, Trash2 } from 'lucide-react';
+import { Copy, Headphones, Link2, Save, Pin, Trash2 } from 'lucide-react';
 import type { SavedDesign } from '@/lib/storage';
+import { quick, useQuick } from '@/lib/quick-storage';
 
 export function TextPane({ text, onText, error, ready }: { text: string; onText: (t: string) => void; error: string | null; ready: boolean }) {
   return (
@@ -23,6 +24,7 @@ export function SavesPanel({ saves, ready, onSave, onLoad, onRemove, onShare }: 
   saves: SavedDesign[]; ready: boolean; onSave: (n: string) => void; onLoad: (s: SavedDesign) => void; onRemove: (id: string) => void; onShare: () => string;
 }) {
   const [name, setName] = useState('');
+  const { pinned } = useQuick();
   const [link, setLink] = useState('');
   const [copied, setCopied] = useState(false);
   const share = async () => {
@@ -41,6 +43,7 @@ export function SavesPanel({ saves, ready, onSave, onLoad, onRemove, onShare }: 
       </button>
       {link && <input readOnly aria-label="Share link" className="lcd mt-1.5 h-8 w-full px-2 text-xs" value={link} onFocus={(e) => e.currentTarget.select()} data-testid="input-share-link" />}
       <h3 className="label-cap mt-3">Saved on this device</h3>
+      {saves.length > 0 && <p className="text-xs text-muted-foreground">The pin button adds a design to Quick Start.</p>}
       {saves.length === 0 ? (
         <p className="mt-1 rounded-sm border border-dashed border-border p-3 text-xs text-muted-foreground" data-testid="empty-saves">Nothing saved yet. Name a design above to keep it in this browser.</p>
       ) : (
@@ -51,6 +54,7 @@ export function SavesPanel({ saves, ready, onSave, onLoad, onRemove, onShare }: 
                 <span className="block truncate text-foreground">{s.name}</span>
                 <span className="block truncate text-[0.6rem] text-muted-foreground">{s.text}</span>
               </button>
+              <button className="keycap grid h-9 w-9 place-items-center" aria-pressed={pinned.includes(s.id)} title="Pin to Quick Start" aria-label={`${pinned.includes(s.id) ? 'Unpin' : 'Pin'} ${s.name} ${pinned.includes(s.id) ? 'from' : 'to'} Quick Start`} onClick={() => quick.toggle('pinned', s.id)} data-testid={`button-pin-${s.id}`}><Pin size={14} /></button>
               <button className="keycap grid h-9 w-9 place-items-center" onClick={() => onRemove(s.id)} aria-label={`Remove ${s.name}`}><Trash2 size={14} /></button>
             </li>
           ))}

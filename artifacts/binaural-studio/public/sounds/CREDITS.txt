@@ -1,0 +1,6 @@
+river1.mp3, river2.mp3: (c) 2003-2004 Jim Peters, https://uazu.net/sbagen/ (recorded near Corwen, Wales).
+  CC BY-SA 2.0, https://creativecommons.org/licenses/by-sa/2.0/ . Converted to MP3 from river1.ogg / river2.ogg.
+rain.mp3: excerpt of "Light Rain Distant Thunder July 5th 2016" by kvgarlic, CC0.
+  https://commons.wikimedia.org/wiki/File:Light_Rain_Distant_Thunder_July_5th_2016.wav
+stream.mp3: excerpt of "Babbling Brook in Fern Canyon Redwoods" by CVLTIV8R, CC0.
+  https://freesound.org/people/CVLTIV8R/sounds/803583/

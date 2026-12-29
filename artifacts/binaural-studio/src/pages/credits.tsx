@@ -10,6 +10,17 @@ export default function Credits() {
     <div className="mx-auto max-w-2xl space-y-4">
       <h1 className="font-display text-base font-bold uppercase tracking-[0.2em]">Credits</h1>
       <section className="panel space-y-3 p-4 text-sm leading-relaxed"><CreditLine /></section>
+      <section className="panel space-y-2 p-4 text-sm" aria-labelledby="sound-title" data-testid="section-sound-credits">
+        <h2 id="sound-title" className="label-cap">Background sounds</h2>
+        <p>
+          River: loopable river sounds for SBaGen by <a className={A} href="https://uazu.net/sbagen/" target="_blank" rel="noreferrer">Jim Peters</a>, recorded near Corwen, Wales, © 2003-2004,
+          licensed <a className={A} href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noreferrer">CC BY-SA 2.0</a> (offered under 1.0 or 2.0). Converted to MP3 and loop-crossfaded here.
+        </p>
+        <p>
+          Rain: <a className={A} href="https://commons.wikimedia.org/wiki/File:Light_Rain_Distant_Thunder_July_5th_2016.wav" target="_blank" rel="noreferrer">Light Rain Distant Thunder</a> by kvgarlic, CC0.
+          Stream: <a className={A} href="https://freesound.org/people/CVLTIV8R/sounds/803583/" target="_blank" rel="noreferrer">Babbling Brook in Fern Canyon</a> by CVLTIV8R, CC0.
+        </p>
+      </section>
       <section className="panel p-4" aria-labelledby="eng-title">
         <h2 id="eng-title" className="label-cap mb-2">Engine</h2>
         {status === 'ready' ? (

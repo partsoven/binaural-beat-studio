@@ -51,7 +51,7 @@ export function Transport({ s }: { s: ReturnType<typeof useStudio> }) {
 
   if (!mobile) {
     return (
-      <section className="panel sticky top-[3.1rem] z-20 space-y-2 p-3" aria-label="Transport" data-testid="panel-transport">
+      <section className="panel sticky top-[57px] z-20 space-y-2 p-3" aria-label="Transport" data-testid="panel-transport">
         <div className="grid items-center gap-3 md:grid-cols-[auto_1fr_1fr_1.3fr]">
           <div className="flex items-center gap-1.5">{play}{history}</div>
           {master}
@@ -71,7 +71,7 @@ export function Transport({ s }: { s: ReturnType<typeof useStudio> }) {
 
   return (
     <>
-      <section className="panel sticky top-14 z-20 flex items-center gap-2 p-2" aria-label="Transport" data-testid="panel-transport">
+      <section className="panel sticky top-[57px] z-20 flex items-center gap-2 p-2" aria-label="Transport" data-testid="panel-transport">
         {play}
         {master}
         <div className="w-12 shrink-0 space-y-1 text-center">{amount}{meter}</div>

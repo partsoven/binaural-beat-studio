@@ -25,7 +25,7 @@ async function serve(){
 
 test('375x812: one-row transport, mix sheet, untruncated type labels, reachable Source link',async({page})=>{
   await page.setViewportSize({width:375,height:812});
-  await page.goto('/');
+  await page.goto('/lab');
   await expect(page.getByTestId('button-play')).toBeEnabled();
   for(const type of ['isochronic','white','monaural']){
     await page.getByTestId('select-add-type').selectOption(type);
@@ -75,7 +75,7 @@ test('installable, then loads and plays with the network off',async()=>{
   });
   try{
     const page=await context.newPage();
-    await page.goto(server.url);
+    await page.goto(`${server.url}/lab`);
     await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
     const cdp=await context.newCDPSession(page);
     expect((await cdp.send('Page.getInstallabilityErrors')).installabilityErrors).toEqual([]);
@@ -95,6 +95,11 @@ test('installable, then loads and plays with the network off',async()=>{
     // "live" readouts only arrive from the running worklet and WASM engine.
     await expect(page.getByTestId('readout-1')).toContainText('live');
     await expect(page.getByTestId('status-error')).toHaveCount(0);
+    // Quick Start and its cached background sounds work offline too.
+    await page.goto(server.url);
+    await page.getByTestId('button-preset-power-nap').click();
+    await expect(page.getByTestId('text-mini-status')).toContainText('Hz');
+    await expect(page.getByRole('alert')).toHaveCount(0);
     await page.goto(`${server.url}/credits`);
     await expect(page.getByTestId('link-source-credits')).toBeVisible();
   }finally{
