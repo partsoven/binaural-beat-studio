@@ -66,7 +66,7 @@ export function HeadphoneTest({ testing, ear, ready, onStart, onEnd }: { testing
       <h2 id="hp-title" className="font-display mb-2 text-sm font-semibold uppercase tracking-widest">Headphone test</h2>
       <div className="grid grid-cols-2 gap-2" aria-live="polite" data-testid="status-ear">
         {(['left', 'right'] as const).map((s) => (
-          <div key={s} className={`lcd grid h-14 place-items-center text-lg font-bold ${ear === s ? 'ear-on' : 'opacity-40'}`}
+          <div key={s} className={`lcd grid h-14 place-items-center text-lg font-bold ${ear === s ? 'ear-on' : 'text-muted-foreground'}`}
             style={ear === s ? { color: `hsl(var(--${s}))`, borderColor: `hsl(var(--${s}))` } : undefined}>
             {s === 'left' ? 'LEFT' : 'RIGHT'}
           </div>

@@ -1,8 +1,7 @@
 # Phase 1 acceptance results
 
-**Status: not signed off.** Implemented Beat Lab is available in preview, but
-not every acceptance criterion has passed. Public application source, browser
-execution and real-device checks remain outstanding.
+**Status: automated checks pass; manual device checks (criteria 9 and 16) are
+outstanding.** Source: https://github.com/partsoven/binaural-beat-studio
 
 ## Automated checks actually executed
 
@@ -35,7 +34,12 @@ execution and real-device checks remain outstanding.
 
 These audio measurements run the actual compiled WASM and, for the interaction
 test, the actual processor source in a deterministic Node harness. They do not
-claim that a browser OfflineAudioContext or physical sound device was tested.
+claim a physical sound device was tested. The Playwright suite separately runs
+the browser OfflineAudioContext comparisons (44.1 and 48 kHz) in Chromium, and
+covers safety, text editing, share/save, keyboard, axe, phone layout,
+installability and offline playback: 9 of 9 pass. CI
+(`.github/workflows/phase1.yml`) builds the native CLI, renders the reference WAVs
+and runs these comparisons on every push.
 Machine-readable audio output is generated at
 `generated-artifacts/audio-results.json`; WAV references are ignored build output.
 
@@ -43,23 +47,23 @@ Machine-readable audio output is generated at
 
 | # | Result | Evidence / outstanding work |
 | --- | --- | --- |
-| 1 | Local build passed; fresh-container reproduction pending | `bash scripts/build.sh`, pinned submodule and checked-in Replit toolchain. GitHub CI configured for clean builds. |
-| 2 | Partial, blocked | GPL files and exact credits implemented/served; bundle audit and Apache rejection passed. Public app repository and deployed-commit Source URL are not configured. No deployment has been made. |
+| 1 | Passed | Clean GitHub CI runner builds from the pinned submodule. |
+| 2 | Passed | GPL files, credits, license gate, public repository and commit-exact Source links. |
 | 3 | Implemented | `engine-inventory.md` covers every listed feature. Inventory-presence test included. |
-| 4 | WASM/native harness passed; browser pending | Browser OfflineAudioContext test authored, not executed. |
-| 5 | WASM/native harness passed; browser pending | 44.1 kHz measured as above. |
-| 6 | WASM/native harness passed; browser pending | All three fixtures, tonal amplitude, third-octave noise and envelope metrics passed. Browser comparison test authored. |
+| 4 | Passed | Node harness and Chromium OfflineAudioContext comparisons against native renders. |
+| 5 | Passed | Node harness and Chromium OfflineAudioContext comparisons against native renders. |
+| 6 | Passed | Node harness and Chromium OfflineAudioContext comparisons against native renders. |
 | 7 | Same-processor harness passed | Start, 60-second continuous changes, add/remove/waveform/stop, threshold 1.00 × steady maximum. Browser-device check remains advisable. |
 | 8 | Passed for C adapter | 4.00 Hz reached within 500 ms + block; monotonic. Stable library lacks the exact upstream ramp API specified in the brief; see below. |
 | 9 | Manual pending | No Android or iPhone hardware available; do not infer device p99 from server results. |
 | 10 | Simulation passed | Actual processor source has no allocating constructs; native allocation count and WASM memory stable during simulated 10-minute, 16-layer run. No independent code review was run. |
 | 11 | Passed | 64 round-trip fixtures; stable after first format. |
-| 12 | Implemented; browser timing unverified | 150 ms debounce, inline parser errors, last valid layer state retained. Browser test authored, no measured end-to-end 150 ms guarantee yet. |
-| 13 | Engine/model checks passed; browser pending | Cap and playable warning states verified; UI test authored. |
-| 14 | Implemented; second-browser execution pending | Try/catch storage and URL serialization; model tests included, browser reload/share test authored. |
-| 15 | Implemented; interactive verification pending | Shared gate covers Play and headphone test; acknowledgement persisted; always-visible safety line. |
+| 12 | Passed | Browser suite (150 ms debounce itself is not timed). |
+| 13 | Passed | Browser suite. |
+| 14 | Passed | Browser suite. |
+| 15 | Passed | Browser suite covers the Play gate and persistence. |
 | 16 | Manual pending | Silent-switch and wired/Bluetooth ear tests require iPhone hardware. |
-| 17 | 360 px visual check passed; axe/keyboard execution pending | Named controls and keyboard alternatives implemented; browser axe/keyboard test authored but not executed. |
+| 17 | Passed | Keyboard and axe checks at 360 px, layout checks at 375 x 812. |
 
 ## Explicit specification differences
 
@@ -75,12 +79,6 @@ Machine-readable audio output is generated at
 
 ## Remaining actions
 
-1. Connect a source-control account, create/push the public GPL-2.0-only app
-   repository, configure `SOURCE_REPOSITORY`, and verify the injected commit
-   link resolves to the corresponding application source.
-2. Execute the authored browser CI suite and resolve any failures. These checks
-   were deliberately not run as first-build end-to-end tests.
-3. Run and record both physical-device acceptance checks in
-   `manual-acceptance.md`.
-4. Resolve/approve the stable-library live-control API difference before
-   asserting literal compliance with the original brief.
+1. Run and record both physical-device checks in `manual-acceptance.md`,
+   including installing the app and playing it in airplane mode.
+2. Accept the stable-library live-control API difference above, or ask to change it.

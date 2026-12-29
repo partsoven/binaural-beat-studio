@@ -4,10 +4,13 @@ import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
 
 import runtimeErrorOverlay from '@replit/vite-plugin-runtime-error-modal';
-import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 // @ts-expect-error Node-only build audit module.
 import { checkLicense, bundledPackage } from '../../scripts/client-license.mjs';
+// @ts-expect-error Node-only build module.
+import { sourceCommit, SOURCE_REPOSITORY } from '../../scripts/source-commit.mjs';
+// @ts-expect-error Node-only build module.
+import { writeServiceWorker } from '../../scripts/service-worker.mjs';
 
 const rawPort = process.env.PORT || '19193';
 
@@ -25,9 +28,9 @@ if (Number.isNaN(port) || port <= 0) {
 
 const basePath = process.env.BASE_PATH || '/';
 
-const buildSha = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
-const repository = process.env.SOURCE_REPOSITORY?.replace(/\/$/, '');
-const sourceUrl = repository ? `${repository}/tree/${buildSha}` : '';
+const buildSha: string = sourceCommit();
+const sourceUrl = `${SOURCE_REPOSITORY}/tree/${buildSha}`;
+const outDir = path.resolve(import.meta.dirname, 'dist/public');
 
 if (!basePath) {
   throw new Error(
@@ -45,6 +48,17 @@ export default defineConfig({
     react(),
     tailwindcss(),
     runtimeErrorOverlay(),
+    {
+      name: 'studio-pwa',
+      apply: 'build' as const,
+      async buildStart() {
+        try {
+          const res = await fetch(`${SOURCE_REPOSITORY}/commit/${buildSha}`, { method: 'HEAD', signal: AbortSignal.timeout(5000) });
+          if (res.status === 404) console.warn(`\nSOURCE WARNING: commit ${buildSha} is not public at ${SOURCE_REPOSITORY}. Push it before publishing (GPL).\n`);
+        } catch { /* offline build */ }
+      },
+      closeBundle() { writeServiceWorker(outDir, basePath); },
+    },
     {
       name: 'studio-client-license-audit',
       generateBundle(_options, bundle) {
@@ -88,7 +102,7 @@ export default defineConfig({
   },
   root: path.resolve(import.meta.dirname),
   build: {
-    outDir: path.resolve(import.meta.dirname, 'dist/public'),
+    outDir,
     emptyOutDir: true,
   },
   server: {

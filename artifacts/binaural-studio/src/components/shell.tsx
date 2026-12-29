@@ -8,7 +8,7 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-[100dvh] flex-col">
       <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-3 py-2 sm:px-5">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-3 py-2 max-md:h-14 sm:px-5">
           <a href={`${base}/`} className="flex items-center gap-2" data-testid="link-home">
             <svg width="30" height="20" viewBox="0 0 30 20" aria-hidden>
               <circle cx="10" cy="10" r="8" fill="hsl(14 88% 62% / .85)" />
@@ -30,7 +30,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-border bg-background/95 px-3 py-1 text-center text-xs text-muted-foreground">
         Not medical advice. Keep the volume low. Screen-on playback only.
       </div>
-      <footer className="border-t border-border bg-card/60" data-testid="footer">
+      <footer className="border-t border-border bg-card/60 pb-8" data-testid="footer">
         <div className="mx-auto max-w-6xl space-y-1 px-3 py-4 text-xs text-muted-foreground sm:px-5">
           <CreditLine />
           <p className="flex flex-wrap gap-x-4">

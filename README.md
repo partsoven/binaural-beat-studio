@@ -63,12 +63,10 @@ pnpm exec playwright install chromium
 pnpm exec playwright test
 ```
 
-The browser suite uses `OfflineAudioContext` with the same AudioWorklet, plus
-UI/storage/share/safety/accessibility checks. It requires a browser supporting
-offline AudioWorklets and fails explicitly otherwise. It has been authored but
-**has not been executed in this workspace's first build**. See
-`docs/acceptance-results.md` for measured results and outstanding checks.
-Physical-device checks are in `docs/manual-acceptance.md`.
+The browser suite runs against the production build (`pnpm build` first). It uses
+`OfflineAudioContext` with the same AudioWorklet, plus UI, accessibility, phone
+layout, installability and offline playback checks. Results are in
+`docs/acceptance-results.md`; physical-device checks in `docs/manual-acceptance.md`.
 
 ## License and publishing
 
@@ -79,13 +77,14 @@ The browser bundle allowlist is enforced during Vite builds; no Apache-2.0 code,
 Unlicense-only code or GPL-3.0-only code is accepted. Build/test tools are not
 part of that browser bundle.
 
-**A public source repository is not connected yet.** Before publication, push
-this project and its submodule reference to a public repository, then configure
-the non-secret build setting `SOURCE_REPOSITORY=https://github.com/owner/repo`.
-The build injects its actual `git rev-parse HEAD` and generates the footer and
-Credits Source link as `SOURCE_REPOSITORY/tree/<build-sha>`. Do not substitute
-the upstream engine repository for the application's corresponding source.
-There is deliberately no fake Source link when the repository is unconfigured.
+Source: https://github.com/partsoven/binaural-beat-studio. The footer and Credits
+links point at the commit the build came from (`scripts/source-commit.mjs`;
+`SOURCE_REPOSITORY` overrides the repository). **Push to GitHub before publishing**,
+or the link will not resolve; the build log warns when the commit is not public.
+
+The production build also writes a service worker (`scripts/service-worker.mjs`)
+that caches the app for offline use. A new publish takes effect after all open
+tabs of the app are closed.
 
 Not medical advice. Do not use while driving or operating machinery. With a
 seizure disorder, consult a doctor first. Keep the volume low.

@@ -38,7 +38,7 @@ export function LayerRow({ layer: l, index, count, selected, live, canDelete, on
           {String(slot).padStart(2, '0')}
         </button>
         <select
-          className="lcd h-8 min-w-0 flex-1 px-2 text-xs" aria-label={`Layer ${slot} type`} value={l.type}
+          className="lcd h-8 min-w-0 flex-1 px-2 text-xs max-md:order-last max-md:h-10 max-md:basis-full" aria-label={`Layer ${slot} type`} value={l.type}
           onChange={(e) => changeType(e.target.value as LayerType)} data-testid={`select-type-${slot}`}
         >
           {TYPES.map((t) => <option key={t} value={t}>{TYPE_LABEL[t]}</option>)}

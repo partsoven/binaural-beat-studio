@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type DragEvent } from 'react';
-import { Loader2, Pause, Play, Plus, Redo2, Undo2 } from 'lucide-react';
+import { Loader2, Plus } from 'lucide-react';
 import { useStudio } from '@/hooks/use-studio';
 import { LayerRow } from '@/components/layer-row';
 import { XYPad } from '@/components/xy-pad';
-import { NumericControl } from '@/components/numeric-control';
+import { Transport } from '@/components/transport';
 import { SafetyGate } from '@/components/safety-gate';
 import { HeadphoneTest, SavesPanel, TextPane } from '@/components/side-panels';
-import { hasCarrier, MAX_LAYERS, TYPE_LABEL, TYPES, totalAmplitude, type LayerType } from '@/lib/layers';
+import { hasCarrier, MAX_LAYERS, TYPE_LABEL, TYPES, type LayerType } from '@/lib/layers';
 
 export default function BeatLab() {
   const s = useStudio();
@@ -30,9 +30,7 @@ export default function BeatLab() {
     return () => window.removeEventListener('keydown', h);
   }, []);
 
-  const total = totalAmplitude(s.layers);
   const full = s.layers.length >= MAX_LAYERS;
-  const over = total > 100;
   const liveFor = (i: number) => {
     if (!s.playing) return undefined;
     if (s.readouts.length === s.layers.length) return s.readouts[i];
@@ -43,45 +41,7 @@ export default function BeatLab() {
 
   return (
     <div className="space-y-4">
-      {/* transport */}
-      <section className="panel sticky top-[3.1rem] z-20 p-3" aria-label="Transport" data-testid="panel-transport">
-        <div className="grid items-center gap-3 md:grid-cols-[auto_1fr_1fr_1.3fr]">
-          <div className="flex items-center gap-1.5">
-            <button
-              className="keycap flex h-12 min-w-28 items-center justify-center gap-2 px-4 text-sm font-semibold !text-primary-foreground"
-              style={{ background: s.playing ? 'hsl(var(--destructive))' : 'hsl(var(--primary))', borderColor: 'transparent' }}
-              disabled={!ready} onClick={s.playing ? s.stop : s.requestPlay} data-testid="button-play"
-            >
-              {!ready ? <Loader2 size={16} className="animate-spin" /> : s.playing ? <Pause size={16} /> : <Play size={16} />}
-              {!ready ? 'Init' : s.playing ? 'Stop' : 'Play'}
-            </button>
-            <button className="keycap grid h-12 w-10 place-items-center" aria-label="Undo" disabled={!s.canUndo} onClick={s.undo} data-testid="button-undo"><Undo2 size={16} /></button>
-            <button className="keycap grid h-12 w-10 place-items-center" aria-label="Redo" disabled={!s.canRedo} onClick={s.redo} data-testid="button-redo"><Redo2 size={16} /></button>
-          </div>
-          <NumericControl label="Master" unit="%" value={s.volume} onChange={s.setVolume} step={1} min={1} max={100} testid="master" />
-          <NumericControl label="Glide" unit="ms" value={s.glide} onChange={s.setGlide} step={10} min={0} max={2000} testid="glide" />
-          <div>
-            <div className="flex items-center justify-between">
-              <span className="label-cap">Total amplitude</span>
-              <span className="flex items-center gap-2">
-                <span className={`font-mono text-sm tabular-nums ${over ? 'text-destructive' : 'text-primary'}`} data-testid="text-total-amp">{total.toFixed(1)}</span>
-                <button className="keycap h-6 px-2" aria-pressed={s.normalize} onClick={() => s.setNormalize(!s.normalize)} data-testid="toggle-normalize">Normalize {s.normalize ? 'on' : 'off'}</button>
-              </span>
-            </div>
-            <div className="lcd relative mt-1.5 h-3 overflow-hidden" role="meter" aria-label="Total amplitude" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.round(total))}>
-              <div className="h-full origin-left transition-transform" style={{ transform: `scaleX(${Math.min(1, total / 100)})`, background: over ? 'hsl(var(--destructive))' : total > 70 ? 'hsl(38 92% 56%)' : 'hsl(175 60% 50%)' }} />
-              <div aria-hidden className="absolute inset-0" style={{ backgroundImage: 'repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),hsl(225 30% 5%) calc(10% - 1px) 10%)' }} />
-            </div>
-          </div>
-        </div>
-        {(over || s.volume > 60) && (
-          <p role="status" className="mt-2 text-xs text-primary" data-testid="text-warning-level">
-            {over && (s.normalize ? `Total amplitude is ${total.toFixed(1)}. Normalize will scale layers down to avoid clipping.` : `Total amplitude is ${total.toFixed(1)} and Normalize is off. Expect clipping and distortion.`)}
-            {over && s.volume > 60 ? ' ' : ''}
-            {s.volume > 60 && 'Master volume is high. Keep it low.'}
-          </p>
-        )}
-      </section>
+      <Transport s={s} />
 
       {s.status === 'loading' && <p role="status" className="panel flex items-center gap-2 p-3 text-sm" data-testid="status-engine-loading"><Loader2 size={16} className="animate-spin text-primary" />Initializing sound engine. Layers are editable; Play and text editing unlock when it is ready.</p>}
       {s.status === 'error' && (

@@ -78,7 +78,7 @@ export function XYPad({ layers, selected, lock, onLock, onChange }: Props) {
             <div key={b.name} className="absolute inset-x-0" style={{ bottom: `${ly(b.lo) * 100}%`, height: `${(ly(b.hi) - ly(b.lo)) * 100}%`, background: b.color, opacity: 0.16, borderTop: '1px solid hsl(0 0% 100% / .15)' }} />
           ))}
           {BANDS.map((b) => (
-            <span key={b.name} aria-hidden className="absolute left-1 font-mono text-[0.55rem] uppercase tracking-wider" style={{ bottom: `${ly(b.lo) * 100 + 0.8}%`, color: b.color }}>{b.name}</span>
+            <span key={b.name} aria-hidden className="absolute left-1 text-foreground font-mono text-[0.55rem] uppercase tracking-wider" style={{ bottom: `${ly(b.lo) * 100 + 0.8}%` }}>{b.name}</span>
           ))}
           {[50, 100, 200, 500, 1000].map((c) => (
             <span key={c} aria-hidden className="absolute inset-y-0 border-l border-dashed border-white/10" style={{ left: `${lx(c) * 100}%` }}>

@@ -10,11 +10,11 @@ GPL-2.0-only browser beat designer using sbagenxlib compiled to WebAssembly.
 - `pnpm test:engine` — engine/model tests and simulated 10-minute allocation check
 - `pnpm test:audio` — 60-second WASM/native parity, noise/envelope and worklet click checks
 - `pnpm check:licenses` — actual production browser bundle license audit
-- `pnpm exec playwright test` — authored browser acceptance suite (not run in first build)
+- `pnpm exec playwright test` — browser, phone layout and offline tests against the production build
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
 - Phase 1 requires no application database access.
-- Before publishing, configure `SOURCE_REPOSITORY` to the public app repository; builds append the actual commit SHA. Do not point app source links at upstream SBaGenX.
+- Push `main` to github.com/partsoven/binaural-beat-studio before publishing: Source links point at the built commit.
 
 ## Stack
 
@@ -58,7 +58,7 @@ are satisfied. The code and browser bundle must remain GPLv2-compatible.
 
 - Native-generated assets and legal files are copied into the frontend public directory during each production build. Do not publish a frontend-only build without that native step.
 - Nix Emscripten needs a writable copy of its populated system cache.
-- App Source links remain absent until the public source repository is configured. This is an outstanding acceptance blocker, not a completed licensing criterion.
+- The service worker is production-only and takes over after all app tabs close.
 - Browser CI and physical Android/iPhone checks are not substitutes for the passing Node/WASM simulation.
 
 ## Pointers

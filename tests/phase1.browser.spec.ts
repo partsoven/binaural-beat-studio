@@ -2,6 +2,8 @@
 import {test,expect} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import fs from 'node:fs';
+// @ts-expect-error plain ESM build helper.
+import {sourceCommit} from '../scripts/source-commit.mjs';
 const ready=async(page:any)=>{await page.goto('/');await expect(page.getByTestId('button-play')).toBeEnabled();};
 const acknowledge=async(page:any)=>{
   await page.getByTestId('button-play').click();
@@ -26,7 +28,7 @@ test('safety gate, exact credit text, licenses, and deployed-commit source',asyn
   const credit='Sound engine: sbagenxlib from SBaGenX by Lech Madrzyk, based on SBaGen+ by Ruan Klein and SBaGen by Jim Peters. GPL v2.';
   for(const element of await page.getByTestId('text-credits').all())await expect(element).toHaveText(credit);
   const source=page.getByTestId('link-source-credits');
-  await expect(source).toHaveAttribute('href',new RegExp(`/tree/${process.env.GITHUB_SHA||'[a-f0-9]{40}'}$`));
+  await expect(source).toHaveAttribute('href',new RegExp(`/tree/${sourceCommit()}$`));
   for(const path of ['/legal/LICENSE','/legal/COPYING.txt','/legal/NOTICE.txt','/legal/licenses/']){
     const response=await page.request.get(path);expect(response.status()).toBe(200);
     expect(await response.text()).not.toContain('<div id="root">');
@@ -77,9 +79,12 @@ test('keyboard controls, undo/redo, phone layout and axe serious violations',asy
   await expect(carrier).toHaveValue('200.1');
   await page.keyboard.press('Shift+ArrowUp');
   await expect(carrier).toHaveValue('201.1');
+  // Below 768 px undo and redo live in the Mix settings sheet.
+  await page.getByTestId('button-mix-settings').click();
   await page.getByTestId('button-undo').click();
   await expect(carrier).toHaveValue('200.0');
   await page.getByTestId('button-redo').click();
+  await page.keyboard.press('Escape');
   await expect(carrier).toHaveValue('201.1');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
   const audit=await new AxeBuilder({page}).analyze();
